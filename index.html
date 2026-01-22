@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ka">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ახალი აღთქმა</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#bfa55d">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@400;700&family=Outfit:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Light Theme (Spiritual/Cream) */
+            --bg-color: #fcfbf7;
+            --text-color: #2c2c2c;
+            --secondary-text: #666;
+            --accent-color: #bfa55d;
+            --surface-color: #ffffff;
+            --border-color: #e5e0d1;
+            --verse-num-color: #9a8c6b;
+            --highlight-color: rgba(191, 165, 93, 0.2);
+            --header-bg: rgba(252, 251, 247, 0.9);
+
+            --font-main: 'Noto Serif Georgian', serif;
+            --font-ui: 'Outfit', sans-serif;
+
+            --transition-speed: 0.3s;
+            --font-size-base: 1.15rem;
+            --line-height-base: 1.7;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121415;
+            --text-color: #e2e2e2;
+            --secondary-text: #aaa;
+            --accent-color: #d4a017;
+            --surface-color: #1c1e20;
+            --border-color: #2c2e30;
+            --verse-num-color: #bfa55d;
+            --highlight-color: rgba(212, 160, 23, 0.3);
+            --header-bg: rgba(18, 20, 21, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: var(--line-height-base);
+            font-size: var(--font-size-base);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--header-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+            padding: 10px 0;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .title-group {
+            cursor: pointer;
+        }
+
+        h1 {
+            font-family: var(--font-ui);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .current-location {
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+            margin-top: -2px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        /* Views */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Table of Contents */
+        .category-group {
+            margin-bottom: 30px;
+        }
+
+        .category-title {
+            font-family: var(--font-ui);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--accent-color);
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .book-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .book-item {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .book-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-color: var(--accent-color);
+        }
+
+        .book-name {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .chapter-count {
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            color: var(--secondary-text);
+        }
+
+        /* Chapter Selection */
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .chapter-btn {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: var(--font-ui);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chapter-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* Reader View */
+        .bible-text {
+            font-size: inherit;
+            margin-top: 20px;
+        }
+
+        .verse {
+            margin-bottom: 15px;
+            position: relative;
+            padding-left: 10px;
+        }
+
+        .verse-num {
+            font-family: var(--font-ui);
+            font-size: 0.8rem;
+            color: var(--verse-num-color);
+            margin-right: 8px;
+            font-weight: 500;
+            display: inline-block;
+            width: 20px;
+        }
+
+        .verse-text {
+            display: inline;
+        }
+
+        /* Floating Nav */
+        .floating-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background-color: var(--surface-color);
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            z-index: 90;
+        }
+
+        /* Search \u0026 Settings View */
+        .search-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-color);
+            z-index: 200;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+        }
+
+        .search-container.active {
+            display: flex;
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex-grow: 1;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-family: var(--font-main);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-results {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .result-location {
+            font-family: var(--font-ui);
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .highlight-match {
+            background-color: var(--highlight-color);
+            font-weight: 700;
+        }
+
+        /* Settings View Specifics */
+        .settings-row {
+            margin-bottom: 30px;
+        }
+
+        .settings-val {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-ui);
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .app-container {
+                padding-top: 70px;
+            }
+
+            .book-list {
+                grid-template-columns: 1fr;
+            }
+
+            .bible-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="light">
+
+    <header>
+        <div class="header-content">
+            <div class="title-group" id="headerTitle">
+                <h1>ახალი აღთქმა</h1>
+                <div class="current-location" id="currentLoc">აირჩიეთ წიგნი</div>
+            </div>
+            <div class="actions">
+                <button class="icon-btn" id="searchBtn" title="ძებნა">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                </button>
+                <button class="icon-btn" id="settingsBtn" title="პარამეტრები">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                </button>
+                <button class="icon-btn" id="themeBtn" title="თემა">
+                    <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="12" cy="12" r="5" />
+                        <path
+                            d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.2 5.8l1.4-1.4" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search View -->
+    <div id="searchView" class="search-container">
+        <div class="search-input-group">
+            <input type="text" id="searchInput" class="search-input" placeholder="შეიყვანეთ საძიებო სიტყვა...">
+            <button class="icon-btn" id="closeSearch">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- Settings View -->
+    <div id="settingsView" class="search-container">
+        <div class="search-input-group">
+            <h2 style="font-family: var(--font-ui); font-size: 1.2rem; color: var(--accent-color);">პარამეტრები</h2>
+            <button class="icon-btn" id="closeSettings" style="margin-left: auto;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div style="padding: 20px 0;">
+            <div class="category-title">შრიფტის ზომა</div>
+            <div class="settings-row" style="display: flex; gap: 10px;">
+                <button class="chapter-btn" id="fontSizeDec">-</button>
+                <div id="fontSizeVal" class="settings-val">100%</div>
+                <button class="chapter-btn" id="fontSizeInc">+</button>
+            </div>
+
+            <div class="category-title">სტრიქონებს შორის მანძილი</div>
+            <div class="settings-row" style="display: flex; gap: 10px;">
+                <button class="chapter-btn" id="lineHeightDec">-</button>
+                <div id="lineHeightVal" class="settings-val">1.7</div>
+                <button class="chapter-btn" id="lineHeightInc">+</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="app-container">
+        <section id="tocView" class="view active">
+            <div id="tocContent"></div>
+        </section>
+
+        <section id="chapterView" class="view">
+            <h2 id="selectedBookTitle" style="margin-bottom: 20px; font-weight: 700;"></h2>
+            <div class="chapter-grid" id="chapterGrid"></div>
+        </section>
+
+        <section id="readerView" class="view">
+            <div class="bible-text" id="bibleText"></div>
+        </section>
+    </main>
+
+    <div class="floating-nav" id="floatingNav" style="display: none;">
+        <button class="icon-btn" id="prevChap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m15 18-6-6 6-6" />
+            </svg>
+        </button>
+        <button class="icon-btn" id="showToc">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12h18M3 6h18M3 18h18" />
+            </svg>
+        </button>
+        <button class="icon-btn" id="nextChap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m9 18 6-6-6-6" />
+            </svg>
+        </button>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // State
+            const state = {
+                currentBookId: null,
+                currentChapterNum: null,
+                theme: localStorage.getItem('theme') || 'light',
+                settings: {
+                    fontSize: parseInt(localStorage.getItem('fontSize')) || 100,
+                    lineHeight: parseFloat(localStorage.getItem('lineHeight')) || 1.7
+                }
+            };
+
+            // DOM Elements
+            const views = {
+                toc: document.getElementById('tocView'),
+                chapter: document.getElementById('chapterView'),
+                reader: document.getElementById('readerView')
+            };
+            const elements = {
+                tocContent: document.getElementById('tocContent'),
+                currentLoc: document.getElementById('currentLoc'),
+                selectedBookTitle: document.getElementById('selectedBookTitle'),
+                chapterGrid: document.getElementById('chapterGrid'),
+                bibleText: document.getElementById('bibleText'),
+                floatingNav: document.getElementById('floatingNav'),
+                themeBtn: document.getElementById('themeBtn'),
+                themeIcon: document.getElementById('themeIcon'),
+                headerTitle: document.getElementById('headerTitle'),
+                searchBtn: document.getElementById('searchBtn'),
+                settingsBtn: document.getElementById('settingsBtn'),
+                searchView: document.getElementById('searchView'),
+                searchInput: document.getElementById('searchInput'),
+                searchResults: document.getElementById('searchResults'),
+                settingsView: document.getElementById('settingsView')
+            };
+
+            // Categorize
+            const categories = {
+                'gospels': 'წმიდა ოთხთავი',
+                'acts': 'მოციქულთა საქმენი',
+                'catholic_epistles': 'კათოლიკე ეპისტოლენი',
+                'paul_epistles': 'პავლეს ეპისტოლენი',
+                'revelation': 'იოანეს გამოცხადება'
+            };
+
+            // Functions
+            function applySettings() {
+                document.documentElement.style.setProperty('--font-size-base', `${state.settings.fontSize / 100 * 1.15}rem`);
+                document.documentElement.style.setProperty('--line-height-base', state.settings.lineHeight);
+                document.getElementById('fontSizeVal').textContent = `${state.settings.fontSize}%`;
+                document.getElementById('lineHeightVal').textContent = state.settings.lineHeight.toFixed(1);
+                localStorage.setItem('fontSize', state.settings.fontSize);
+                localStorage.setItem('lineHeight', state.settings.lineHeight);
+            }
+
+            function updateThemeUI() {
+                document.body.setAttribute('data-theme', state.theme);
+                if (state.theme === 'dark') {
+                    elements.themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+                } else {
+                    elements.themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.2 5.8l1.4-1.4"/>';
+                }
+                localStorage.setItem('theme', state.theme);
+            }
+
+            function switchView(viewName) {
+                Object.values(views).forEach(v => v.classList.remove('active'));
+                views[viewName].classList.add('active');
+                elements.floatingNav.style.display = (viewName === 'reader') ? 'flex' : 'none';
+                window.scrollTo(0, 0);
+            }
+
+            function initTOC() {
+                elements.tocContent.innerHTML = '';
+                Object.entries(categories).forEach(([key, title]) => {
+                    const groupBooks = BIBLE_DATA.books.filter(b => b.category === key);
+                    if (groupBooks.length === 0) return;
+                    const section = document.createElement('div');
+                    section.className = 'category-group';
+                    section.innerHTML = `<h3 class="category-title">${title}</h3>`;
+                    const list = document.createElement('div');
+                    list.className = 'book-list';
+                    groupBooks.forEach(book => {
+                        const item = document.createElement('div');
+                        item.className = 'book-item';
+                        item.innerHTML = `<span class="book-name">${book.title}</span><span class="chapter-count">${book.chapters.length} თ.</span>`;
+                        item.onclick = () => showChapters(book);
+                        list.appendChild(item);
+                    });
+                    section.appendChild(list);
+                    elements.tocContent.appendChild(section);
+                });
+            }
+
+            function showChapters(book) {
+                state.currentBookId = book.id;
+                elements.selectedBookTitle.textContent = book.title;
+                elements.currentLoc.textContent = book.title;
+                elements.chapterGrid.innerHTML = '';
+                book.chapters.forEach(ch => {
+                    const btn = document.createElement('button');
+                    btn.className = 'chapter-btn';
+                    btn.textContent = ch.number;
+                    btn.onclick = () => loadChapter(book, ch.number);
+                    elements.chapterGrid.appendChild(btn);
+                });
+                switchView('chapter');
+            }
+
+            function loadChapter(book, chapterNum) {
+                state.currentBookId = book.id;
+                state.currentChapterNum = chapterNum;
+                const chapter = book.chapters.find(c => c.number === chapterNum);
+                if (!chapter) return;
+                elements.currentLoc.textContent = `${book.title}, თავი ${chapterNum}`;
+                elements.bibleText.innerHTML = '';
+                chapter.verses.forEach(v => {
+                    const verseDiv = document.createElement('div');
+                    verseDiv.className = 'verse';
+                    verseDiv.innerHTML = `<span class="verse-num">${v.number}</span><span class="verse-text">${v.text}</span>`;
+                    elements.bibleText.appendChild(verseDiv);
+                });
+                switchView('reader');
+                localStorage.setItem('lastRead', JSON.stringify({ bookId: book.id, chapter: chapterNum }));
+            }
+
+            // Listeners
+            elements.themeBtn.onclick = () => { state.theme = (state.theme === 'light') ? 'dark' : 'light'; updateThemeUI(); };
+            elements.headerTitle.onclick = () => switchView('toc');
+            document.getElementById('showToc').onclick = () => switchView('toc');
+
+            elements.searchBtn.onclick = () => { elements.searchView.classList.add('active'); elements.searchInput.focus(); };
+            document.getElementById('closeSearch').onclick = () => elements.searchView.classList.remove('active');
+
+            elements.settingsBtn.onclick = () => elements.settingsView.classList.add('active');
+            document.getElementById('closeSettings').onclick = () => elements.settingsView.classList.remove('active');
+
+            document.getElementById('fontSizeDec').onclick = () => { if (state.settings.fontSize > 70) { state.settings.fontSize -= 10; applySettings(); } };
+            document.getElementById('fontSizeInc').onclick = () => { if (state.settings.fontSize < 200) { state.settings.fontSize += 10; applySettings(); } };
+            document.getElementById('lineHeightDec').onclick = () => { if (state.settings.lineHeight > 1.2) { state.settings.lineHeight -= 0.1; applySettings(); } };
+            document.getElementById('lineHeightInc').onclick = () => { if (state.settings.lineHeight < 2.5) { state.settings.lineHeight += 0.1; applySettings(); } };
+
+            elements.searchInput.oninput = (e) => {
+                const query = e.target.value.trim().toLowerCase();
+                elements.searchResults.innerHTML = '';
+                if (query.length < 2) return;
+                const matches = [];
+                BIBLE_DATA.books.forEach(book => {
+                    book.chapters.forEach(chapter => {
+                        chapter.verses.forEach(verse => {
+                            if (verse.text.toLowerCase().includes(query)) {
+                                matches.push({ book, chapterNum: chapter.number, verse });
+                            }
+                        });
+                    });
+                });
+                matches.slice(0, 50).forEach(match => {
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+                    const highlighted = match.verse.text.replace(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')})`, 'gi'), '<span class="highlight-match">$1</span>');
+                    item.innerHTML = `<div class="result-location">${match.book.title} ${match.chapterNum}:${match.verse.number}</div><div class="result-text">${highlighted}</div>`;
+                    item.onclick = () => {
+                        loadChapter(match.book, match.chapterNum);
+                        elements.searchView.classList.remove('active');
+                        setTimeout(() => {
+                            const target = Array.from(document.querySelectorAll('.verse-num')).find(el => el.textContent == match.verse.number);
+                            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 500);
+                    };
+                    elements.searchResults.appendChild(item);
+                });
+            };
+
+            document.getElementById('prevChap').onclick = () => {
+                const book = BIBLE_DATA.books.find(b => b.id === state.currentBookId);
+                if (book && state.currentChapterNum > 1) loadChapter(book, state.currentChapterNum - 1);
+            };
+            document.getElementById('nextChap').onclick = () => {
+                const book = BIBLE_DATA.books.find(b => b.id === state.currentBookId);
+                if (book && state.currentChapterNum < book.chapters.length) loadChapter(book, state.currentChapterNum + 1);
+            };
+
+            // Init
+            updateThemeUI();
+            applySettings();
+            if (typeof BIBLE_DATA !== 'undefined') {
+                initTOC();
+                const lastRead = JSON.parse(localStorage.getItem('lastRead'));
+                if (lastRead) {
+                    const book = BIBLE_DATA.books.find(b => b.id === lastRead.bookId);
+                    if (book) loadChapter(book, lastRead.chapter);
+                }
+            }
+
+            // PWAs Service Worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log('SW failed', err));
+            }
+        });
+    </script>
+</body>
+
+</html>
