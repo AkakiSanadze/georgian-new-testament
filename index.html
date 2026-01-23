@@ -299,6 +299,40 @@
             background-color: var(--highlight-color);
         }
 
+        /* Continue Reading Card */
+        .continue-reading {
+            background-color: var(--surface-color);
+            border: 1px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(191, 165, 93, 0.15);
+            transition: transform 0.2s;
+        }
+
+        .continue-reading:hover {
+            transform: translateY(-2px);
+        }
+
+        .continue-label {
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+        }
+
+        .continue-text {
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
         .action-menu {
             position: fixed;
             bottom: 0;
@@ -510,7 +544,7 @@
         <div class="header-content">
             <div class="title-group" id="headerTitle">
                 <h1>ახალი აღთქმა</h1>
-                <div class="current-location" id="currentLoc">აირჩიეთ წიგნი</div>
+                <div class="current-location" id="currentLoc">ბიბლიოთეკა</div>
             </div>
             <div class="actions">
                 <button class="icon-btn" id="searchBtn" title="ძებნა">
@@ -586,6 +620,13 @@
 
     <main class="app-container">
         <section id="tocView" class="view active">
+            <div id="continueReading" class="continue-reading" style="display: none;">
+                <div class="continue-label">კითხვის გაგრძელება</div>
+                <div class="continue-text" id="continueText"></div>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+            </div>
             <div id="tocContent"></div>
             <div class="attribution">ბაჩანა ბრეგვაძის თარგმანი ძველი ბერძნულიდან</div>
         </section>
@@ -746,7 +787,31 @@
                 Object.values(views).forEach(v => v.classList.remove('active'));
                 views[viewName].classList.add('active');
                 elements.floatingNav.style.display = (viewName === 'reader') ? 'flex' : 'none';
+                elements.floatingNav.style.display = (viewName === 'reader') ? 'flex' : 'none';
+
+                if (viewName === 'toc') {
+                    elements.currentLoc.textContent = 'ბიბლიოთეკა';
+                    initTOC();
+                    checkLastRead();
+                } else if (viewName === 'favorites') {
+                    elements.currentLoc.textContent = 'სანიშნეები';
+                }
                 window.scrollTo(0, 0);
+            }
+
+            function checkLastRead() {
+                const lastRead = JSON.parse(localStorage.getItem('lastRead'));
+                const container = document.getElementById('continueReading');
+                if (!lastRead) {
+                    container.style.display = 'none';
+                    return;
+                }
+                const book = BIBLE_DATA.books.find(b => b.id === lastRead.bookId);
+                if (!book) return;
+
+                container.style.display = 'flex';
+                document.getElementById('continueText').textContent = `${book.title} ${lastRead.chapter}`;
+                container.onclick = () => loadChapter(book, lastRead.chapter);
             }
 
             function updateFavorites() {
@@ -953,11 +1018,7 @@
             if (typeof BIBLE_DATA !== 'undefined') {
                 updateFavorites();
                 initTOC();
-                const lastRead = JSON.parse(localStorage.getItem('lastRead'));
-                if (lastRead) {
-                    const book = BIBLE_DATA.books.find(b => b.id === lastRead.bookId);
-                    if (book) loadChapter(book, lastRead.chapter);
-                }
+                checkLastRead();
             }
 
             // PWAs Service Worker
