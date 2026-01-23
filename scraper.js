@@ -13,9 +13,9 @@ const BOOKS_CONFIG = [
     { id: 'ioane', title: 'იოანეს სახარება', category: 'gospels', chapters: 21 },
     { id: 'saqme', title: 'მოციქულთა საქმენი', category: 'acts', chapters: 28 },
     { id: 'iakobi', title: 'იაკობის ეპისტოლე', category: 'catholic_epistles', chapters: 5 },
-    { id: 'petre1', title: 'პირველი პეტრესი', category: 'catholic_epistles', chapters: 5 },
-    { id: 'petre2', title: 'მეორე პეტრესი', category: 'catholic_epistles', chapters: 3 },
-    { id: 'ioane1', title: 'პირველი იოანესი', category: 'catholic_epistles', chapters: 5 },
+    { id: 'petre1', urlId: '1petre', title: 'პირველი პეტრესი', category: 'catholic_epistles', chapters: 5 },
+    { id: 'petre2', urlId: '2petre', title: 'მეორე პეტრესი', category: 'catholic_epistles', chapters: 3 },
+    { id: 'ioane1', urlId: '1ioane', title: 'პირველი იოანესი', category: 'catholic_epistles', chapters: 5 },
     { id: '2ioane', title: 'მეორე იოანესი', category: 'catholic_epistles', chapters: 1, file: '2ioane.htm' },
     { id: '3ioane', title: 'მესამე იოანესი', category: 'catholic_epistles', chapters: 1, file: '3ioane.htm' },
     { id: 'iuda', title: 'იუდას ეპისტოლე', category: 'catholic_epistles', chapters: 1, file: 'iuda.htm' },
@@ -108,7 +108,8 @@ async function main() {
             if (config.file) {
                 url = `${BASE_URL}${config.file}`;
             } else {
-                url = `${BASE_URL}${config.id}-${i}.htm`;
+                const urlId = config.urlId || config.id;
+                url = `${BASE_URL}${urlId}-${i}.htm`;
             }
 
             const chapterHtml = await fetchPage(url);
