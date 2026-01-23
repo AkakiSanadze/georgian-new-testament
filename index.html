@@ -810,6 +810,17 @@
             document.getElementById('goHome').onclick = () => switchView('toc');
             elements.overlay.onclick = closeVerseActions;
 
+            elements.searchBtn.onclick = () => { elements.searchView.classList.add('active'); elements.searchInput.focus(); };
+            document.getElementById('closeSearch').onclick = () => elements.searchView.classList.remove('active');
+
+            elements.settingsBtn.onclick = () => elements.settingsView.classList.add('active');
+            document.getElementById('closeSettings').onclick = () => elements.settingsView.classList.remove('active');
+
+            document.getElementById('fontSizeDec').onclick = () => { if (state.settings.fontSize > 70) { state.settings.fontSize -= 10; applySettings(); } };
+            document.getElementById('fontSizeInc').onclick = () => { if (state.settings.fontSize < 200) { state.settings.fontSize += 10; applySettings(); } };
+            document.getElementById('lineHeightDec').onclick = () => { if (state.settings.lineHeight > 1.2) { state.settings.lineHeight -= 0.1; applySettings(); } };
+            document.getElementById('lineHeightInc').onclick = () => { if (state.settings.lineHeight < 2.5) { state.settings.lineHeight += 0.1; applySettings(); } };
+
             document.getElementById('showToc').onclick = () => {
                 const book = BIBLE_DATA.books.find(b => b.id === state.currentBookId);
                 if (book) showChapters(book);
