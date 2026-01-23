@@ -50,6 +50,18 @@
             --header-bg: rgba(18, 20, 21, 0.9);
         }
 
+        [data-theme="sepia"] {
+            --bg-color: #f4ecd8;
+            --text-color: #5b4636;
+            --secondary-text: #8c786a;
+            --accent-color: #8f5e3d;
+            --surface-color: #fdf6e3;
+            --border-color: #e6dac6;
+            --verse-num-color: #8f5e3d;
+            --highlight-color: rgba(143, 94, 61, 0.2);
+            --header-bg: rgba(244, 236, 216, 0.9);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -776,6 +788,8 @@
                 document.body.setAttribute('data-theme', state.theme);
                 if (state.theme === 'dark') {
                     elements.themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+                } else if (state.theme === 'sepia') {
+                    elements.themeIcon.innerHTML = '<path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
                 } else {
                     elements.themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.2 5.8l1.4-1.4"/>';
                 }
@@ -917,7 +931,12 @@
                 localStorage.setItem('lastRead', JSON.stringify({ bookId: book.id, chapter: chapterNum }));
             }
 
-            elements.themeBtn.onclick = () => { state.theme = (state.theme === 'light') ? 'dark' : 'light'; updateThemeUI(); };
+            elements.themeBtn.onclick = () => {
+                if (state.theme === 'light') state.theme = 'sepia';
+                else if (state.theme === 'sepia') state.theme = 'dark';
+                else state.theme = 'light';
+                updateThemeUI();
+            };
             elements.headerTitle.onclick = () => switchView('toc');
             document.getElementById('goHome').onclick = () => switchView('toc');
             elements.overlay.onclick = closeVerseActions;
