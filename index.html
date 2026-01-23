@@ -12,6 +12,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#bfa55d">
+
+    <!-- Social Media Sharing (Open Graph) -->
+    <meta property="og:title" content="ახალი აღთქმა">
+    <meta property="og:description" content="ბაჩანა ბრეგვაძის თარგმანი ძველი ბერძნულიდან">
+    <meta property="og:image" content="https://akakisanadze.github.io/satesto/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta name="description" content="ქართული ახალი აღთქმა - ბაჩანა ბრეგვაძის თარგმანი">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -1076,11 +1083,24 @@
             document.getElementById('shareBtn').onclick = () => {
                 if (!state.selectedVerse) return;
                 const book = BIBLE_DATA.books.find(b => b.id === state.selectedVerse.bookId);
-                const text = `${book.title} ${state.selectedVerse.chapter}:${state.selectedVerse.verseNum}\n${state.selectedVerse.text}`;
+                const shareTitle = 'ახალი აღთქმა';
+                const shareText = `${book.title} ${state.selectedVerse.chapter}:${state.selectedVerse.verseNum}\n\n${state.selectedVerse.text}\n\n— ბაჩანა ბრეგვაძის თარგმანი`;
+
                 if (navigator.share) {
-                    navigator.share({ title: 'წმინდა წერილი', text: text }).then(closeVerseActions);
+                    navigator.share({
+                        title: shareTitle,
+                        text: shareText,
+                        url: window.location.href
+                    }).then(closeVerseActions).catch(console.error);
                 } else {
-                    alert('გაზიარება არ არის მხარდაჭერილი ამ ბრაუზერში');
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = `${shareText}\n${window.location.href}`;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    alert('ტექსტი და ლინკი დაკოპირდა');
+                    closeVerseActions();
                 }
             };
 
