@@ -7,6 +7,9 @@
     <title>ახალი აღთქმა</title>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="favicon.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#bfa55d">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -271,6 +274,108 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
             border: 1px solid var(--border-color);
             z-index: 90;
+            transition: transform 0.3s ease;
+        }
+
+        .floating-nav.hidden {
+            transform: translate(-50%, 100px);
+        }
+
+        /* Verse Actions */
+        .verse {
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-radius: 8px;
+            margin-left: -5px;
+            padding-left: 15px !important;
+        }
+
+        .verse:hover {
+            background-color: var(--border-color);
+        }
+
+        .verse.selected {
+            background-color: var(--highlight-color);
+        }
+
+        .action-menu {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            padding: 20px;
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            z-index: 300;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .action-menu.active {
+            display: grid;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-family: var(--font-ui);
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .action-btn i {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-color);
+            border-radius: 50%;
+            margin-bottom: 4px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 250;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        .attribution {
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            color: var(--secondary-text);
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px dashed var(--border-color);
         }
 
         /* Search \u0026 Settings View */
@@ -440,11 +545,24 @@
 
     <main class="app-container">
         <section id="tocView" class="view active">
+            <div id="favoritesList" class="category-group" style="display: none;">
+                <h3 class="category-title">სანიშნეები</h3>
+                <div id="favoritesContent" class="book-list"></div>
+            </div>
             <div id="tocContent"></div>
+            <div class="attribution">ბაჩანა ბრეგვაძის თარგმანი ძველი ბერძნულიდან</div>
         </section>
 
         <section id="chapterView" class="view">
-            <h2 id="selectedBookTitle" style="margin-bottom: 20px; font-weight: 700;"></h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="selectedBookTitle" style="font-weight: 700;"></h2>
+                <button class="icon-btn" id="goHome" title="მთავარი">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                </button>
+            </div>
             <div class="chapter-grid" id="chapterGrid"></div>
         </section>
 
@@ -453,21 +571,32 @@
         </section>
     </main>
 
-    <div class="floating-nav" id="floatingNav" style="display: none;">
-        <button class="icon-btn" id="prevChap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="m15 18-6-6 6-6" />
-            </svg>
+    </div>
+
+    <div id="overlay" class="overlay"></div>
+    <div id="actionMenu" class="action-menu">
+        <button class="action-btn" id="bookmarkBtn">
+            <i id="bookmarkIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path
+                        d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                </svg></i>
+            <span id="bookmarkLabel">შენახვა</span>
         </button>
-        <button class="icon-btn" id="showToc">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 12h18M3 6h18M3 18h18" />
-            </svg>
+        <button class="action-btn" id="copyBtn">
+            <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg></i>
+            <span>კოპირება</span>
         </button>
-        <button class="icon-btn" id="nextChap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="m9 18 6-6-6-6" />
-            </svg>
+        <button class="action-btn" id="shareBtn">
+            <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                    <polyline points="16 6 12 2 8 6" />
+                    <line x1="12" x2="12" y1="2" y2="15" />
+                </svg></i>
+            <span>გაზიარება</span>
         </button>
     </div>
 
@@ -482,7 +611,10 @@
                 settings: {
                     fontSize: parseInt(localStorage.getItem('fontSize')) || 100,
                     lineHeight: parseFloat(localStorage.getItem('lineHeight')) || 1.7
-                }
+                },
+                favorites: JSON.parse(localStorage.getItem('favorites')) || [],
+                selectedVerse: null,
+                activeView: 'toc'
             };
 
             // DOM Elements
@@ -506,7 +638,11 @@
                 searchView: document.getElementById('searchView'),
                 searchInput: document.getElementById('searchInput'),
                 searchResults: document.getElementById('searchResults'),
-                settingsView: document.getElementById('settingsView')
+                settingsView: document.getElementById('settingsView'),
+                actionMenu: document.getElementById('actionMenu'),
+                overlay: document.getElementById('overlay'),
+                favoritesList: document.getElementById('favoritesList'),
+                favoritesContent: document.getElementById('favoritesContent')
             };
 
             // Categorize
@@ -539,10 +675,35 @@
             }
 
             function switchView(viewName) {
+                state.activeView = viewName;
                 Object.values(views).forEach(v => v.classList.remove('active'));
                 views[viewName].classList.add('active');
                 elements.floatingNav.style.display = (viewName === 'reader') ? 'flex' : 'none';
+                if (viewName === 'toc') initTOC();
                 window.scrollTo(0, 0);
+            }
+
+            function updateFavorites() {
+                elements.favoritesContent.innerHTML = '';
+                if (state.favorites.length === 0) {
+                    elements.favoritesList.style.display = 'none';
+                    return;
+                }
+                elements.favoritesList.style.display = 'block';
+                state.favorites.forEach((fav, index) => {
+                    const book = BIBLE_DATA.books.find(b => b.id === fav.bookId);
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+                    item.innerHTML = `<div class="result-location">${book.title} ${fav.chapter}:${fav.verseNum}</div><div class="result-text">${fav.text}</div>`;
+                    item.onclick = () => {
+                        loadChapter(book, fav.chapter);
+                        setTimeout(() => {
+                            const target = Array.from(document.querySelectorAll('.verse-num')).find(el => el.textContent == fav.verseNum);
+                            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 500);
+                    };
+                    elements.favoritesContent.appendChild(item);
+                });
             }
 
             function initTOC() {
@@ -565,6 +726,7 @@
                     section.appendChild(list);
                     elements.tocContent.appendChild(section);
                 });
+                updateFavorites();
             }
 
             function showChapters(book) {
@@ -582,6 +744,29 @@
                 switchView('chapter');
             }
 
+            function showVerseActions(verse, bookId, chapter, verseNum, text) {
+                state.selectedVerse = { bookId, chapter, verseNum, text };
+                document.querySelectorAll('.verse').forEach(v => v.classList.remove('selected'));
+                verse.classList.add('selected');
+
+                const isFav = state.favorites.some(f => f.bookId === bookId && f.chapter === chapter && f.verseNum === verseNum);
+                document.getElementById('bookmarkLabel').textContent = isFav ? 'წაშლა' : 'შენახვა';
+                document.getElementById('bookmarkIcon').innerHTML = isFav
+                    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="var(--accent-color)" stroke="var(--accent-color)" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>'
+                    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+
+                elements.actionMenu.classList.add('active');
+                elements.overlay.classList.add('active');
+                elements.floatingNav.classList.add('hidden');
+            }
+
+            function closeVerseActions() {
+                elements.actionMenu.classList.remove('active');
+                elements.overlay.classList.remove('active');
+                elements.floatingNav.classList.remove('hidden');
+                document.querySelectorAll('.verse').forEach(v => v.classList.remove('selected'));
+            }
+
             function loadChapter(book, chapterNum) {
                 state.currentBookId = book.id;
                 state.currentChapterNum = chapterNum;
@@ -593,27 +778,58 @@
                     const verseDiv = document.createElement('div');
                     verseDiv.className = 'verse';
                     verseDiv.innerHTML = `<span class="verse-num">${v.number}</span><span class="verse-text">${v.text}</span>`;
+                    verseDiv.onclick = (e) => {
+                        e.stopPropagation();
+                        showVerseActions(verseDiv, book.id, chapterNum, v.number, v.text);
+                    };
                     elements.bibleText.appendChild(verseDiv);
                 });
                 switchView('reader');
                 localStorage.setItem('lastRead', JSON.stringify({ bookId: book.id, chapter: chapterNum }));
             }
 
-            // Listeners
             elements.themeBtn.onclick = () => { state.theme = (state.theme === 'light') ? 'dark' : 'light'; updateThemeUI(); };
             elements.headerTitle.onclick = () => switchView('toc');
-            document.getElementById('showToc').onclick = () => switchView('toc');
+            document.getElementById('goHome').onclick = () => switchView('toc');
+            elements.overlay.onclick = closeVerseActions;
 
-            elements.searchBtn.onclick = () => { elements.searchView.classList.add('active'); elements.searchInput.focus(); };
-            document.getElementById('closeSearch').onclick = () => elements.searchView.classList.remove('active');
+            document.getElementById('showToc').onclick = () => {
+                const book = BIBLE_DATA.books.find(b => b.id === state.currentBookId);
+                if (book) showChapters(book);
+                else switchView('toc');
+            };
 
-            elements.settingsBtn.onclick = () => elements.settingsView.classList.add('active');
-            document.getElementById('closeSettings').onclick = () => elements.settingsView.classList.remove('active');
+            document.getElementById('bookmarkBtn').onclick = () => {
+                if (!state.selectedVerse) return;
+                const { bookId, chapter, verseNum, text } = state.selectedVerse;
+                const idx = state.favorites.findIndex(f => f.bookId === bookId && f.chapter === chapter && f.verseNum === verseNum);
+                if (idx > -1) state.favorites.splice(idx, 1);
+                else state.favorites.push({ bookId, chapter, verseNum, text });
+                localStorage.setItem('favorites', JSON.stringify(state.favorites));
+                closeVerseActions();
+                if (state.activeView === 'toc') initTOC();
+            };
 
-            document.getElementById('fontSizeDec').onclick = () => { if (state.settings.fontSize > 70) { state.settings.fontSize -= 10; applySettings(); } };
-            document.getElementById('fontSizeInc').onclick = () => { if (state.settings.fontSize < 200) { state.settings.fontSize += 10; applySettings(); } };
-            document.getElementById('lineHeightDec').onclick = () => { if (state.settings.lineHeight > 1.2) { state.settings.lineHeight -= 0.1; applySettings(); } };
-            document.getElementById('lineHeightInc').onclick = () => { if (state.settings.lineHeight < 2.5) { state.settings.lineHeight += 0.1; applySettings(); } };
+            document.getElementById('copyBtn').onclick = () => {
+                if (!state.selectedVerse) return;
+                const book = BIBLE_DATA.books.find(b => b.id === state.selectedVerse.bookId);
+                const text = `${book.title} ${state.selectedVerse.chapter}:${state.selectedVerse.verseNum}\n${state.selectedVerse.text}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('დაკოპირდა');
+                    closeVerseActions();
+                });
+            };
+
+            document.getElementById('shareBtn').onclick = () => {
+                if (!state.selectedVerse) return;
+                const book = BIBLE_DATA.books.find(b => b.id === state.selectedVerse.bookId);
+                const text = `${book.title} ${state.selectedVerse.chapter}:${state.selectedVerse.verseNum}\n${state.selectedVerse.text}`;
+                if (navigator.share) {
+                    navigator.share({ title: 'წმინდა წერილი', text: text }).then(closeVerseActions);
+                } else {
+                    alert('გაზიარება არ არის მხარდაჭერილი ამ ბრაუზერში');
+                }
+            };
 
             elements.searchInput.oninput = (e) => {
                 const query = e.target.value.trim().toLowerCase();
@@ -659,6 +875,7 @@
             updateThemeUI();
             applySettings();
             if (typeof BIBLE_DATA !== 'undefined') {
+                updateFavorites();
                 initTOC();
                 const lastRead = JSON.parse(localStorage.getItem('lastRead'));
                 if (lastRead) {
