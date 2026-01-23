@@ -442,6 +442,12 @@
         /* Settings View Specifics */
         .settings-row {
             margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 8px;
         }
 
         .settings-val {
@@ -451,6 +457,34 @@
             justify-content: center;
             font-family: var(--font-ui);
             font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .settings-btn {
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-family: var(--font-ui);
+            font-size: 1.5rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-color);
+        }
+
+        .settings-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: var(--surface-color);
+        }
+
+        .settings-btn:active {
+            transform: scale(0.95);
         }
 
         /* Responsive */
@@ -483,6 +517,12 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="11" cy="11" r="8" />
                         <path d="m21 21-4.3-4.3" />
+                    </svg>
+                </button>
+                <button class="icon-btn" id="favoritesBtn" title="სანიშნეები">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
                     </svg>
                 </button>
                 <button class="icon-btn" id="settingsBtn" title="პარამეტრები">
@@ -529,29 +569,38 @@
         </div>
         <div style="padding: 20px 0;">
             <div class="category-title">შრიფტის ზომა</div>
-            <div class="settings-row" style="display: flex; gap: 10px;">
-                <button class="chapter-btn" id="fontSizeDec">-</button>
+            <div class="settings-row">
+                <button class="settings-btn" id="fontSizeDec">-</button>
                 <div id="fontSizeVal" class="settings-val">100%</div>
-                <button class="chapter-btn" id="fontSizeInc">+</button>
+                <button class="settings-btn" id="fontSizeInc">+</button>
             </div>
 
             <div class="category-title">სტრიქონებს შორის მანძილი</div>
-            <div class="settings-row" style="display: flex; gap: 10px;">
-                <button class="chapter-btn" id="lineHeightDec">-</button>
+            <div class="settings-row">
+                <button class="settings-btn" id="lineHeightDec">-</button>
                 <div id="lineHeightVal" class="settings-val">1.7</div>
-                <button class="chapter-btn" id="lineHeightInc">+</button>
+                <button class="settings-btn" id="lineHeightInc">+</button>
             </div>
         </div>
     </div>
 
     <main class="app-container">
         <section id="tocView" class="view active">
-            <div id="favoritesList" class="category-group" style="display: none;">
-                <h3 class="category-title">სანიშნეები</h3>
-                <div id="favoritesContent" class="book-list"></div>
-            </div>
             <div id="tocContent"></div>
             <div class="attribution">ბაჩანა ბრეგვაძის თარგმანი ძველი ბერძნულიდან</div>
+        </section>
+
+        <section id="favoritesView" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="font-weight: 700;">სანიშნეები</h2>
+                <button class="icon-btn" onclick="elements.headerTitle.click()" title="მთავარი">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                </button>
+            </div>
+            <div id="favoritesContent" class="book-list"></div>
         </section>
 
         <section id="chapterView" class="view">
@@ -638,7 +687,8 @@
             const views = {
                 toc: document.getElementById('tocView'),
                 chapter: document.getElementById('chapterView'),
-                reader: document.getElementById('readerView')
+                reader: document.getElementById('readerView'),
+                favorites: document.getElementById('favoritesView')
             };
             const elements = {
                 tocContent: document.getElementById('tocContent'),
@@ -658,8 +708,8 @@
                 settingsView: document.getElementById('settingsView'),
                 actionMenu: document.getElementById('actionMenu'),
                 overlay: document.getElementById('overlay'),
-                favoritesList: document.getElementById('favoritesList'),
-                favoritesContent: document.getElementById('favoritesContent')
+                favoritesContent: document.getElementById('favoritesContent'),
+                favoritesBtn: document.getElementById('favoritesBtn')
             };
 
             // Categorize
@@ -696,17 +746,15 @@
                 Object.values(views).forEach(v => v.classList.remove('active'));
                 views[viewName].classList.add('active');
                 elements.floatingNav.style.display = (viewName === 'reader') ? 'flex' : 'none';
-                if (viewName === 'toc') initTOC();
                 window.scrollTo(0, 0);
             }
 
             function updateFavorites() {
                 elements.favoritesContent.innerHTML = '';
                 if (state.favorites.length === 0) {
-                    elements.favoritesList.style.display = 'none';
+                    elements.favoritesContent.innerHTML = '<div style="text-align:center; padding: 40px; color: var(--secondary-text);">სანიშნეები ცარიელია</div>';
                     return;
                 }
-                elements.favoritesList.style.display = 'block';
                 state.favorites.forEach((fav, index) => {
                     const book = BIBLE_DATA.books.find(b => b.id === fav.bookId);
                     const item = document.createElement('div');
@@ -743,7 +791,6 @@
                     section.appendChild(list);
                     elements.tocContent.appendChild(section);
                 });
-                updateFavorites();
             }
 
             function showChapters(book) {
@@ -809,6 +856,7 @@
             elements.headerTitle.onclick = () => switchView('toc');
             document.getElementById('goHome').onclick = () => switchView('toc');
             elements.overlay.onclick = closeVerseActions;
+            elements.favoritesBtn.onclick = () => { updateFavorites(); switchView('favorites'); };
 
             elements.searchBtn.onclick = () => { elements.searchView.classList.add('active'); elements.searchInput.focus(); };
             document.getElementById('closeSearch').onclick = () => elements.searchView.classList.remove('active');
@@ -835,7 +883,7 @@
                 else state.favorites.push({ bookId, chapter, verseNum, text });
                 localStorage.setItem('favorites', JSON.stringify(state.favorites));
                 closeVerseActions();
-                if (state.activeView === 'toc') initTOC();
+                if (state.activeView === 'favorites') updateFavorites();
             };
 
             document.getElementById('copyBtn').onclick = () => {
