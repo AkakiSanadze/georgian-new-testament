@@ -221,6 +221,53 @@
             color: var(--secondary-text);
         }
 
+        /* Favorites Cards */
+        .fav-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .fav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            border-color: var(--accent-color);
+        }
+
+        .fav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .fav-title {
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .fav-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .fav-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 10px;
+        }
+
         /* Chapter Selection */
         .chapter-grid {
             display: grid;
@@ -423,6 +470,17 @@
             margin-top: 40px;
             padding: 20px;
             border-top: 1px dashed var(--border-color);
+        }
+
+        .attribution a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .attribution a:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
         }
 
         /* Search \u0026 Settings View */
@@ -640,18 +698,29 @@
                 </svg>
             </div>
             <div id="tocContent"></div>
-            <div class="attribution">ბაჩანა ბრეგვაძის თარგმანი ძველი ბერძნულიდან</div>
+            <div class="attribution"><a href="https://www.orthodoxy.ge/tserili/akhali_agtqma/sarchevi.htm"
+                    target="_blank">ბაჩანა ბრეგვაძის თარგმანი ძველი ბერძნულიდან</a></div>
         </section>
 
         <section id="favoritesView" class="view">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h2 style="font-weight: 700;">სანიშნეები</h2>
-                <button class="icon-btn" onclick="elements.headerTitle.click()" title="მთავარი">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                        <polyline points="9 22 9 12 15 12 15 22" />
-                    </svg>
-                </button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="icon-btn" id="clearFavorites" title="გასუფთავება"
+                        style="color: var(--secondary-text);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                        </svg>
+                    </button>
+                    <button class="icon-btn" onclick="elements.headerTitle.click()" title="მთავარი">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div id="favoritesContent" class="book-list"></div>
         </section>
@@ -831,22 +900,38 @@
             function updateFavorites() {
                 elements.favoritesContent.innerHTML = '';
                 if (state.favorites.length === 0) {
-                    elements.favoritesContent.innerHTML = '<div style="text-align:center; padding: 40px; color: var(--secondary-text);">სანიშნეები ცარიელია</div>';
+                    elements.favoritesContent.innerHTML = '<div style="text-align:center; padding: 40px; color: var(--secondary-text); grid-column: 1/-1;">სანიშნეები ცარიელია</div>';
                     return;
                 }
                 state.favorites.forEach((fav, index) => {
                     const book = BIBLE_DATA.books.find(b => b.id === fav.bookId);
-                    const item = document.createElement('div');
-                    item.className = 'result-item';
-                    item.innerHTML = `<div class="result-location">${book.title} ${fav.chapter}:${fav.verseNum}</div><div class="result-text">${fav.text}</div>`;
-                    item.onclick = () => {
+                    const card = document.createElement('div');
+                    card.className = 'fav-card';
+                    card.innerHTML = `
+                        <div class="fav-header">
+                            <span class="fav-title">${book.title} ${fav.chapter}:${fav.verseNum}</span>
+                        </div>
+                        <div class="fav-content">${fav.text}</div>
+                        <div class="fav-actions">
+                            <button class="icon-btn remove-fav" style="opacity: 0.6;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    card.onclick = () => {
                         loadChapter(book, fav.chapter);
                         setTimeout(() => {
                             const target = Array.from(document.querySelectorAll('.verse-num')).find(el => el.textContent == fav.verseNum);
                             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }, 500);
                     };
-                    elements.favoritesContent.appendChild(item);
+                    card.querySelector('.remove-fav').onclick = (e) => {
+                        e.stopPropagation();
+                        state.favorites.splice(index, 1);
+                        localStorage.setItem('favorites', JSON.stringify(state.favorites));
+                        updateFavorites();
+                    };
+                    elements.favoritesContent.appendChild(card);
                 });
             }
 
@@ -952,6 +1037,14 @@
             document.getElementById('fontSizeInc').onclick = () => { if (state.settings.fontSize < 200) { state.settings.fontSize += 10; applySettings(); } };
             document.getElementById('lineHeightDec').onclick = () => { if (state.settings.lineHeight > 1.2) { state.settings.lineHeight -= 0.1; applySettings(); } };
             document.getElementById('lineHeightInc').onclick = () => { if (state.settings.lineHeight < 2.5) { state.settings.lineHeight += 0.1; applySettings(); } };
+
+            document.getElementById('clearFavorites').onclick = () => {
+                if (confirm('დარწმუნებული ხართ, რომ გსურთ ყველა სანიშნეს წაშლა?')) {
+                    state.favorites = [];
+                    localStorage.setItem('favorites', JSON.stringify(state.favorites));
+                    updateFavorites();
+                }
+            };
 
             document.getElementById('showToc').onclick = () => {
                 const book = BIBLE_DATA.books.find(b => b.id === state.currentBookId);
