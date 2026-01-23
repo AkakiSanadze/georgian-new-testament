@@ -4,6 +4,8 @@ const ASSETS = [
     './index.html',
     './data.js',
     './manifest.json',
+    './favicon.svg',
+    './icon.png',
     'https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@400;700&family=Outfit:wght@300;400;600&display=swap'
 ];
 
